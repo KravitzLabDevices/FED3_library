@@ -183,7 +183,7 @@ void FED3::Feed(int pulse, bool pixelsoff) {
 
         if (digitalRead(RIGHT_POKE) == LOW) {            //If right poke is triggered
           rightPokeTime = millis();
-          RightCount ++;
+          if (countAllPokes) RightCount ++;
            rightInterval = 0.0;
           while (digitalRead (RIGHT_POKE) == LOW) {}  //Hang here until poke is clear
           rightInterval = (millis()-rightPokeTime);
@@ -432,7 +432,7 @@ void FED3::Timeout(int seconds, bool reset, bool whitenoise) {
       }  
 
       leftInterval = (millis() - leftPokeTime);
-      Event = "LeftinTimeOut";
+      Event = "LeftinTimeout";
       logdata();
     }
 
@@ -440,20 +440,19 @@ void FED3::Timeout(int seconds, bool reset, bool whitenoise) {
       if (reset) {
         timeoutStart = millis();
       }
+      rightPokeTime = millis();
       if (countAllPokes) {
         RightCount ++;
       }
-      rightPokeTime = millis();
 
       rightInterval = 0.0;  
-      while (digitalRead (LEFT_POKE) == LOW) {
+      while (digitalRead (RIGHT_POKE) == LOW) {
         if (whitenoise) {
           int freq = random(50,250);
           tone(BUZZER, freq, 10);
         }
       }   
       rightInterval = (millis() - rightPokeTime);
-      UpdateDisplay();
       Event = "RightinTimeout";
       logdata();
 
